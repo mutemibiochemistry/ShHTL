@@ -1,0 +1,75 @@
+Workflow – Docking 
+Step 1: Prepare the Ligand
+1.1 Optimize geometry & protonation
+Use OpenBabel to protonate at physiological pH (7.4) and minimize geometry with the MMFF94 force field:
+
+# Add hydrogens at pH 7.4 and minimize geometry
+obabel ligand.sdf -O ligand_optimized.pdb --gen3d --addhydrogens --pH 7.4 --minimize --ff MMFF94 --steps 500
+
+1.2 Convert to PDBQT for AutoDock Vina
+# Convert optimized ligand to pdbqt
+obabel ligand_optimized.pdb -O ligand.pdbqt
+
+Step 2: Prepare the Protein
+2.1 Clean & protonate the protein
+# Clean protein, remove waters, protonate at pH 7.4
+obabel protein.pdb -O protein_cleaned.pdb --delete "HOH" --addhydrogens --pH 7.4
+
+
+Step 3: Define the Docking Grid
+You need to center the grid box on the binding site (or the whole protein if unknown).
+
+receptor = protein.pdbqt
+ligand = ligand.pdbqt
+
+#These are just examples. Use values obtained from AutoDock
+center_x = 10.5
+center_y = 25.3
+center_z = 12.8
+
+size_x = 20
+size_y = 20
+size_z = 20
+
+exhaustiveness = 16/32
+num_modes = 20
+
+Step 4: Run Docking
+
+#vina as a relative path
+./vina --config conf.txt --out docked.pdbqt --log docking.log
+
+#Convert all the poses to .pdb
+obabel docked.pdbqt -O Ligand.pdb -m
+
+#You can convert .pdbqt to .pdb if needed
+obabel Protein.pdbqt -O Protein.pdb
+
+Step 5: Analyze & Validate
+Visualize poses in PyMOL:
+
+#Analyze & Validate in PyMOL
+#PyMOL is free for academics
+
+load Protein.pdb, protein
+load Ligand1.pdb, ligand
+select complex, (protein or resn ligand)
+save complex.pdb, (protein or ligand)
+
+#Use PLIP to extract detailed interaction profiles - if needed
+
+✅ Step 6: Analyze & Validate in PyMOL
+load Protein.pdb, protein
+load Ligand1.pdb, ligand
+select complex, (protein or resn ligand)
+save complex.pdb, (protein or ligand)
+
+Run PLIP with the complex file
+
+#Others 
+#Run LigPlot
+stevenruno@Stevens-MacBook-Pro LigPlus % #path to directory
+
+#command
+LigPlus % java -jar LigPlus.jar
+Path to LigPlus: /Users/stevenruno/Downloads/LigPlusß

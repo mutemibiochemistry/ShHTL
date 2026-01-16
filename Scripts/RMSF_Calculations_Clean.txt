@@ -1,0 +1,77 @@
+Calculate RMSF per residue
+gmx rmsf -s md.tpr -f md_fit.xtc -o rmsf.xvg -res  
+
+Select C-alpha (3) when prompted.
+
+gmx rmsf -s md.tpr -f md_fit.xtc -o rmsf.xvg -res
+Select C-alpha (3) when prompted.
+
+#Output: rmsf_CA.xvg (per-residue RMSF in nm).
+
+#Step 4: Convert to CSV
+grep -v "^#" rmsf.xvg > rmsf_CA.csv
+awk '{print $1, $2*10}' rmsf_CA.csv > rmsf_CA_Angstrom.csv
+
+#Plot in Python
+import pandas as pd
+import matplotlib.pyplot as plt
+
+rmsf = pd.read_csv('rmsf_CA_Angstrom.csv', sep=' ', header=None, names=['Residue', 'RMSF'])
+
+plt.figure(figsize=(8,4))
+plt.plot(rmsf['Residue'], rmsf['RMSF'], marker='o')
+plt.xlabel('Residue Number')
+plt.ylabel('RMSF (Å)')
+plt.title('Protein C-alpha RMSF')
+plt.grid(True)
+plt.tight_layout()
+plt.show()
+
+
+
+# video simulation
+gmx trjconv -s md.tpr -f md_fit.xtc -o md_start.pdb -dump 0
+
+#Select 0 for protein and ligand
+
+# === Load structure and trajectory ===
+load md_start.pdb, complex
+load_traj md_fit.xtc, complex
+
+# === Visualization ===
+hide everything
+show cartoon, complex and polymer.protein
+color wheat, complex and polymer.protein
+
+# Keep ligand (UNL) original color, just show sticks
+show sticks, complex and resn UNL
+set stick_radius, 0.2, complex and resn UNL
+
+
+
+# Set movie frames
+mset 1 -10001
+
+# save PNG frames into movie/ folder
+mpng movie/frame
+
+
+
+#bash
+#if frames are perfectly numbered like frame0001.png → frame10001.png
+ffmpeg -framerate 30 -i frame%04d.png -c:v libx264 -pix_fmt yuv420p movie.mp4
+
+
+
+
+
+
+
+# Save every 10th frame as PNG
+python
+from pymol import cmd
+total_frames = cmd.count_frames()
+for i in range(1, total_frames + 1, 10):
+    cmd.frame(i)
+    cmd.png(f"movie_frame_{i:05d}.png", width=1920, height=1080, ray=1)
+end

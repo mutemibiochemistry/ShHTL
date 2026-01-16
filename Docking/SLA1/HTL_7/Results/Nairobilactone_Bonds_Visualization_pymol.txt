@@ -1,0 +1,178 @@
+# Load the complex
+load complex.pdb
+load Ligand.pdb, nairobi_lactone
+
+# === Hide everything initially ===
+hide everything
+bg_color white
+set ray_opaque_background, off
+
+# === Show ligand in sticks + spheres ===
+select nairobi_lactone, resn UNL and chain A
+show sticks, nairobi_lactone
+show spheres, nairobi_lactone
+set stick_radius, 0.25, nairobi_lactone
+set sphere_scale, 0.25, nairobi_lactone
+
+# === Color ligand: blue (N), red (O), grey (C) ===
+util.cnc nairobi_lactone  # auto color: C=grey, N=blue, O=red
+
+# === Show interacting residues in same-size ball-and-stick ===
+select interacting, chain A and resi 26+134+142+157+160+161+190+193
+show sticks, interacting
+show spheres, interacting
+set stick_radius, 0.25, interacting      # same thickness as ligand
+set sphere_scale, 0.25, interacting      # same sphere size as ligand
+color brown, interacting
+
+# === Label interacting residues ===
+label chain A and resi 26 and name CA, "TYR26"
+label chain A and resi 134 and name CA, "PHE134"
+label chain A and resi 142 and name CA, "THR142"
+label chain A and resi 157 and name CA, "THR157"
+label chain A and resi 160 and name CA, "LEU160"
+label chain A and resi 161 and name CA, "LEU161"
+label chain A and resi 190 and name CA, "THR190"
+label chain A and resi 193 and name CA, "ILE193"
+
+# === Hydrophobic Interactions (pseudoatoms) ===
+pseudoatom hydro_lig1, pos=[9.728, 1.107, -6.332]
+pseudoatom hydro_prot1, pos=[10.195, -0.456, -2.965]
+
+pseudoatom hydro_lig2, pos=[10.939, 1.670, -5.892]
+pseudoatom hydro_prot2, pos=[11.500, -0.832, -3.279]
+
+pseudoatom hydro_lig3, pos=[12.927, 7.893, -8.745]
+pseudoatom hydro_prot3, pos=[10.438, 8.109, -11.773]
+
+pseudoatom hydro_lig4, pos=[14.250, 4.094, -7.548]
+pseudoatom hydro_prot4, pos=[15.156, 2.586, -10.898]
+
+pseudoatom hydro_lig5, pos=[13.243, 8.738, -6.325]
+pseudoatom hydro_prot5, pos=[14.266, 11.641, -4.387]
+
+pseudoatom hydro_lig6, pos=[13.243, 8.738, -6.325]
+pseudoatom hydro_prot6, pos=[11.391, 7.383, -3.225]
+
+pseudoatom hydro_lig7, pos=[12.637, 2.121, -7.732]
+pseudoatom hydro_prot7, pos=[12.188, -1.630, -8.867]
+
+pseudoatom hydro_lig8, pos=[8.511, 1.503, -5.775]
+pseudoatom hydro_prot8, pos=[6.828, -1.611, -5.996]
+
+# === Draw hydrophobic contacts ===
+distance hydro1, hydro_lig1, hydro_prot1
+distance hydro2, hydro_lig2, hydro_prot2
+distance hydro3, hydro_lig3, hydro_prot3
+distance hydro4, hydro_lig4, hydro_prot4
+distance hydro5, hydro_lig5, hydro_prot5
+distance hydro6, hydro_lig6, hydro_prot6
+distance hydro7, hydro_lig7, hydro_prot7
+distance hydro8, hydro_lig8, hydro_prot8
+
+# === Hydrogen Bond ===
+pseudoatom hbond_lig1, pos=[15.155, 2.598, -5.246]
+pseudoatom hbond_prot1, pos=[15.953, 5.188, -4.203]
+distance hbond1, hbond_lig1, hbond_prot1
+
+# === Define Custom Colors ===
+set_color hydro_col, [0.0, 0.6, 0.0]     # green for hydrophobic
+set_color hbond_col, [0.5, 0.25, 0.0]    # brown for H-bonds
+
+# === Apply dashed line colors ===
+color hydro_col, hydro*
+color hbond_col, hbond*
+
+# === Dash style ===
+set dash_radius, 0.08
+set dash_gap, 0.25
+set dash_round_ends, on
+
+# === Label distances nicely ===
+set label_color, black
+set label_font_id, 7
+set label_size, 20
+
+# === Hide pseudoatom spheres ===
+hide spheres, hydro*
+hide spheres, hbond*
+
+# === Improve rendering ===
+#set ray_shadow, off
+#set antialias, 2
+#set stick_quality, 20
+#set sphere_quality, 4
+#set ambient, 0.6
+
+# === Zoom on ligand + residues ===
+zoom nairobi_lactone or interacting
+
+# render high resolution
+ray 2400, 1800
+
+png nairobi_lactone_HTL_7_D.png, dpi=300
+
+
+
+# Whole protein visualization for MAX1–Nairobi_Lactone binding
+
+# Load structure
+load complex.pdb
+load ligand.pdb, nairobi_lactone
+
+
+# Hide all previous
+hide everything
+
+# Show protein as cartoon
+show cartoon, chain A
+color wheat, chain A
+
+# Narrow sheets and smooth loops
+set cartoon_flat_sheets, 1
+set cartoon_smooth_loops, on
+set cartoon_rect_length, 0.6
+set cartoon_rect_width, 0.2
+
+# Show ligand as surface
+select nairobi_lactone, resn UNL and chain Z
+show surface, nairobi_lactone
+color grey, nairobi_lactone
+
+
+# Improve visibility
+set transparency, 0.2, chain A
+set surface_quality, 1
+set surface_color, grey, nairobi_lactone
+
+# Optional: show interacting residues
+select interactions, chain A and resi 26+95+96+121+124+142+161+193+196+246
+show sticks, interactions
+color orange, interactions
+
+# Background and polish
+bg_color white
+set stick_radius, 0.25
+set ray_opaque_background, off
+
+
+# render high resolution
+ray 2400,1800
+png nairobi_lactone_2_F.png, dpi=300
+
+
+#Movie visualization
+mset 1 x120
+util.mroll(1, 120, 1)
+
+#Play MoviePlay the movie inside PyMOL to check:
+mpng preview
+
+#Write the frames
+
+mpng movie_frame, mode=1
+
+#in bash, Use ffmpeg (installed separately) to combine them to MP4:
+ffmpeg -r 30 -i movie_frame%04d.png -c:v libx264 -pix_fmt yuv420p rotation_movie.mp4
+
+

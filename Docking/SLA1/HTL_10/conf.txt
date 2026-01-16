@@ -1,0 +1,12 @@
+receptor = Protein_clean.pdbqt
+ligand = Ligand.pdbqt
+
+center_x = -0.331
+center_y = -1.321
+center_z = -1.19
+
+size_x = 30
+size_y = 30
+size_z = 30
+
+exhaustiveness = 32
