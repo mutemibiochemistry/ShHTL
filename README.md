@@ -12,7 +12,7 @@
 
 ## Repository  
 🔗 **Project code and structural models:**  
-https://github.com/mutemibiochemistry/ShHTL.git  
+https://github.com/mutemibiochemistry/SLA1.git  
 
 ## Approach  
 1. Receptor structure prediction using AlphaFold2  
